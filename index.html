@@ -1993,9 +1993,35 @@
                 return;
             }
             try {
-                const now = new Date().toISOString();
-                const res = await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(state.gcal.calendarId)}/events?timeMin=${now}&maxResults=15&singleEvents=true&orderBy=startTime`, {
-                    headers: { Authorization: `Bearer ${window._gcalToken}` }
+             try {
+  const now = new Date().toISOString();
+
+  // 1. Pedir la lista de TODOS tus calendarios (principal + secundarios)
+  const listRes = await fetch('https://www.googleapis.com/calendar/v3/users/me/calendarList', {
+    headers: { Authorization: `Bearer ${window._gcalToken}` }
+  });
+  const listData = await listRes.json();
+  const calendars = listData.items || [];
+
+  let allItems = [];
+
+  // 2. Recorrer cada calendario y juntar todos sus eventos
+  for (const cal of calendars) {
+    if (cal.selected === false) continue; // Salta los que tengas desmarcados en Google Calendar
+    const res = await fetch(
+      `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events?timeMin=${now}&maxResults=100&singleEvents=true&orderBy=startTime`,
+      { headers: { Authorization: `Bearer ${window._gcalToken}` } }
+    );
+    const data = await res.json();
+    if (data.items) {
+      allItems = allItems.concat(data.items);
+    }
+  }
+
+  // 3. Mantener el resto de tu lógica original pero usando allItems
+  if (allItems.length > 0) {
+    let count = 0;
+    allItems.forEach(item => {
                 });
                 const data = await res.json();
                 if (data.items) {
