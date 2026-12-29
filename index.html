@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MI PLAN — 2027</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Identity Services & API (para OAuth2 opcional de Google Calendar) -->
+    <script async defer src="https://apis.google.com/js/api.js"></script>
+    <script async defer src="https://accounts.google.com/gsi/client"></script>
+
+    <style>
+        :root {
+            --accent: #6382ff;
+            --accent-glow: rgba(99, 130, 255, 0.35);
+            --glass-bg: rgba(20, 25, 42, 0.58);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --glass-blur: 18px;
+            --radius: 20px;
+            --bg-dim: 0.45;
+            --bg-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=2000&q=80');
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            color: #f1f5f9;
+            background-color: #0b0f1a;
+            overflow-x: hidden;
+        }
+
+        /* Fondo de paisaje de montaña al atardecer */
+        #app-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-image: var(--bg-image);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            transition: background-image 0.4s ease;
+        }
+
+        #app-bg-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(circle at 20% 20%, rgba(15, 23, 42, calc(var(--bg-dim) * 0.7)), rgba(9, 12, 24, calc(var(--bg-dim) + 0.18)));
+            backdrop-filter: saturate(1.1);
+            transition: background 0.25s ease;
+        }
+
+        /* Tarjetas Glassmorphism */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: border-radius 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .glass-pill {
+            background: rgba(15, 20, 35, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .glass-input {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .glass-input:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .accent-text { color: var(--accent); }
+        .accent-bg { background-color: var(--accent); }
+        .accent-glow { box-shadow: 0 0 18px var(--accent-glow); }
+
+        .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); border-radius: 8px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 8px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.35); }
+
+        /* Animación de agua */
+        .water-vessel {
+            position: relative;
+            width: 58px;
+            height: 82px;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-top: none;
+            border-radius: 0 0 14px 14px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .water-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(180deg, var(--accent) 0%, #2563eb 100%);
+            transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            opacity: 0.9;
+        }
+        .water-fill::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 0;
+            right: 0;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.35);
+            border-radius: 50%;
+        }
+
+        /* Checkboxes circulares */
+        .circle-check {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.32);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .circle-check.checked {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* Range sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.14);
+            height: 6px;
+            border-radius: 99px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* Nodos arrastrables de Ideas */
+        .idea-node {
+            position: absolute;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .idea-node:active { cursor: grabbing; }
+        .idea-node.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 22px var(--accent-glow);
+        }
+
+        /* Animación de entrada */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .view-enter { animation: fadeIn 0.28s ease forwards; }
+
+        /* Modales */
+        .modal-backdrop {
+            background: rgba(5, 8, 16, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-500/30 selection:text-white">
+
+    <!-- Fondo Dinámico -->
+    <div id="app-bg"></div>
+    <div id="app-bg-overlay"></div>
+
+    <!-- Barra Superior Flotante de Cristal -->
+    <header class="sticky top-0 z-40 px-3 sm:px-6 pt-3 pb-2">
+        <div class="max-w-[1440px] mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
+            <!-- Izquierda: Icono MP + Título editable -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl accent-bg accent-glow flex items-center justify-center font-display font-bold text-white text-sm tracking-tight shrink-0">
+                    MP
+                </div>
+                <input id="app-title-input" type="text" value="MI PLAN"
+                    class="bg-transparent font-display font-bold text-lg sm:text-xl tracking-wide text-white focus:outline-none focus:border-b focus:border-white/40 w-36 sm:w-44 truncate"
+                    title="Haz clic para editar el título" />
+            </div>
+
+            <!-- Centro: Pestañas de navegación -->
+            <nav class="glass-pill rounded-full p-1 flex items-center gap-0.5 sm:gap-1 overflow-x-auto max-w-full order-3 lg:order-2 w-full lg:w-auto justify-start sm:justify-center">
+                <button data-tab="hoy" class="nav-btn px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-all whitespace-nowrap">
+                    <i data-lucide="sun" class="w-3.5 h-3.5"></i> Hoy
+                </button>
+                <button data-tab="semana" class="nav-btn px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-all whitespace-nowrap">
+                    <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> Semana
+                </button>
+                <button data-tab="2027" class="nav-btn px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-all whitespace-nowrap">
+                    <i data-lucide="target" class="w-3.5 h-3.5"></i> 2027
+                </button>
+                <button data-tab="mapa" class="nav-btn px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-all whitespace-nowrap">
+                    <i data-lucide="compass" class="w-3.5 h-3.5"></i> Mapa
+                </button>
+                <button data-tab="notas" class="nav-btn px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-all whitespace-nowrap">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Notas
+                </button>
+                <button data-tab="yo" class="nav-btn px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-all whitespace-nowrap">
+                    <i data-lucide="user" class="w-3.5 h-3.5"></i> Yo
+                </button>
+            </nav>
+
+            <!-- Derecha: Reloj en vivo + Botón Google Calendar -->
+            <div class="flex items-center gap-2.5 sm:gap-3 order-2 lg:order-3 ml-auto lg:ml-0">
+                <div class="text-right leading-tight hidden sm:block">
+                    <div id="live-clock" class="font-display font-bold text-sm text-white">17:08</div>
+                    <div id="live-date" class="text-[11px] uppercase tracking-wider text-slate-300">MAR, 29 DIC</div>
+                </div>
+                <button id="open-gcal-btn" class="glass-pill hover:bg-white/15 px-3 py-2 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all shrink-0" title="Conectar Google Calendar">
+                    <i data-lucide="calendar-sync" class="w-3.5 h-3.5 accent-text"></i>
+                    <span class="hidden sm:inline">Google Calendar</span>
+                    <span id="gcal-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-[1440px] mx-auto px-3 sm:px-6 pt-2 pb-16">
+        <div id="view-container"></div>
+    </main>
+
+    <!-- Contenedor de Notificaciones (Toast) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal: Google Calendar & ICS -->
+    <div id="gcal-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="glass-card w-full max-w-lg p-6 relative">
+            <button onclick="closeModal('gcal-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl accent-bg/20 border border-white/15 flex items-center justify-center">
+                    <i data-lucide="calendar-sync" class="w-5 h-5 accent-text"></i>
+                </div>
+                <div>
+                    <h2 class="font-display font-bold text-lg text-white">Google Calendar</h2>
+                    <p class="text-xs text-slate-300">Sincroniza tus eventos mediante OAuth2 o archivos .ics</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-3">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-300">Conexión API (OAuth2)</div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Google Client ID</label>
+                        <input id="gcal-client-id" type="text" placeholder="tu-client-id.apps.googleusercontent.com" class="glass-input w-full px-3 py-2 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Calendar ID</label>
+                        <input id="gcal-calendar-id" type="text" value="primary" class="glass-input w-full px-3 py-2 text-xs">
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button onclick="saveAndConnectGCal()" class="accent-bg hover:opacity-90 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 transition">
+                            <i data-lucide="link" class="w-3.5 h-3.5"></i> Guardar y Conectar
+                        </button>
+                        <button onclick="syncGCalEvents()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sincronizar ahora
+                        </button>
+                    </div>
+                    <p id="gcal-feedback" class="text-[11px] text-slate-400"></p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-2.5">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-300">Alternativa directa (.ics)</div>
+                    <p class="text-[11px] text-slate-400">Importa un calendario exportado desde Google Calendar o descarga tu plan actual en formato .ics.</p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <label class="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer transition">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar .ics
+                            <input type="file" accept=".ics" class="hidden" onchange="importICS(event)">
+                        </label>
+                        <button onclick="exportICS()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar .ics
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Organizar tarjetas -->
+    <div id="organize-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="glass-card w-full max-w-md p-6 relative">
+            <button onclick="closeModal('organize-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h2 class="font-display font-bold text-lg text-white mb-1">Organizar tarjetas</h2>
+            <p class="text-xs text-slate-400 mb-4">Muestra u oculta las tarjetas de la vista "Hoy".</p>
+            <div id="organize-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Evento Semanal (Crear / Editar / Eliminar) -->
+    <div id="event-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="glass-card w-full max-w-md p-6 relative">
+            <button onclick="closeModal('event-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h2 id="event-modal-title" class="font-display font-bold text-lg text-white mb-4">Nuevo evento</h2>
+            <form id="event-form" onsubmit="saveEventFromModal(event)" class="space-y-3">
+                <input type="hidden" id="ev-id">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Título</label>
+                    <input id="ev-title" type="text" required placeholder="Ej: Gimnasio, Reunión..." class="glass-input w-full px-3 py-2 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Día</label>
+                        <select id="ev-day" class="glass-input w-full px-3 py-2 text-sm bg-slate-900">
+                            <option value="0">Lunes</option>
+                            <option value="1">Martes</option>
+                            <option value="2">Miércoles</option>
+                            <option value="3">Jueves</option>
+                            <option value="4">Viernes</option>
+                            <option value="5">Sábado</option>
+                            <option value="6">Domingo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Categoría</label>
+                        <select id="ev-category" class="glass-input w-full px-3 py-2 text-sm bg-slate-900">
+                            <option value="Auto">Auto</option>
+                            <option value="Vacaciones">Vacaciones</option>
+                            <option value="Clases">Clases</option>
+                            <option value="Personal">Personal</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Hora inicio</label>
+                        <input id="ev-start" type="time" value="09:00" required class="glass-input w-full px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Duración (min)</label>
+                        <input id="ev-duration" type="number" min="15" max="720" step="15" value="60" required class="glass-input w-full px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Días restantes (Radar)</label>
+                        <input id="ev-days-left" type="number" min="0" max="365" value="3" class="glass-input w-full px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Importancia</label>
+                        <select id="ev-importance" class="glass-input w-full px-3 py-2 text-sm bg-slate-900">
+                            <option value="normal">Normal</option>
+                            <option value="importante">Importante</option>
+                            <option value="clave">Clave</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between pt-3">
+                    <button type="button" id="ev-delete-btn" onclick="deleteEventFromModal()" class="hidden text-rose-400 hover:text-rose-300 text-xs font-medium flex items-center gap-1">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i> Eliminar
+                    </button>
+                    <div class="flex gap-2 ml-auto">
+                        <button type="button" onclick="closeModal('event-modal')" class="px-4 py-2 rounded-xl text-xs bg-white/10 hover:bg-white/20 text-white">Cancelar</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold accent-bg hover:opacity-90 text-white">Guardar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación personalizado (sin alert/confirm nativo) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="glass-card w-full max-w-sm p-6 text-center">
+            <h3 id="confirm-title" class="font-display font-bold text-lg text-white mb-2">¿Estás seguro?</h3>
+            <p id="confirm-msg" class="text-xs text-slate-300 mb-5"></p>
+            <div class="flex justify-center gap-3">
+                <button onclick="resolveConfirm(false)" class="px-4 py-2 rounded-xl text-xs bg-white/10 hover:bg-white/20 text-white">Cancelar</button>
+                <button onclick="resolveConfirm(true)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-400 text-white">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // CONFIGURACIÓN Y ESTADO GLOBAL (Persistido en localStorage)
+        // ============================================================
+        const STORAGE_KEY = 'mi_plan_2027_state_v1';
+        const DAYS_SHORT = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
+        const DAYS_WEEK = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
+        const MONTHS_SHORT = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+        const MONTHS_LONG = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+        const AREA_NAMES = ['Cuerpo', 'Mente', 'Trabajo', 'Dinero', 'Amor', 'Familia', 'Diversión', 'Crecimiento'];
+
+        const CATEGORY_COLORS = {
+            Auto: '#6382ff',
+            Vacaciones: '#f59e0b',
+            Clases: '#10b981',
+            Personal: '#ec4899'
+        };
+
+        const DEFAULT_STATE = {
+            appTitle: 'MI PLAN',
+            userName: 'Diego',
+            activeTab: 'hoy',
+            mapSubTab: 'radar',
+            selectedDate: '2026-12-29',
+            yearWord: 'FOCUSED.',
+            yearQuote: 'if you need inspiring words, don’t do it.',
+            goals: {
+                water: 8,
+                movement: 30,
+                reading: 15
+            },
+            appearance: {
+                accent: '#6382ff',
+                blur: 18,
+                opacity: 0.58,
+                radius: 20,
+                dim: 0.45,
+                bgImage: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=2000&q=80'
+            },
+            gcal: {
+                clientId: '',
+                calendarId: 'primary',
+                connected: false
+            },
+            cardVisibility: {
+                hero: true,
+                word2027: true,
+                pending: true,
+                oneLine: true,
+                planHoy: true,
+                sleep: true,
+                water: true,
+                habits: true,
+                streaks: true,
+                top3: true,
+                movement: true,
+                brainDump: true,
+                reading: true,
+                mood: true,
+                areas: true
+            },
+            habits: [
+                { id: 'h1', text: '30 min de trabajo profundo sin móvil', done: true },
+                { id: 'h2', text: 'Caminar al menos 20 minutos', done: false },
+                { id: 'h3', text: 'Leer antes de dormir', done: false },
+                { id: 'h4', text: 'Revisar el plan del día siguiente', done: false }
+            ],
+            streaks: [
+                { id: 's1', title: 'Sin abrir un proyecto nuevo sin cerrar uno', days: 4, record: 7 },
+                { id: 's2', title: 'Sin acostarme pasadas las 2:00 con el móvil', days: 2, record: 5 }
+            ],
+            dayData: {
+                '2026-12-29': {
+                    oneLine: '',
+                    sleep: 7.5,
+                    sleepHistory: [7, 8, 6.5, 8, 7.5, 8, 7.5],
+                    water: 3,
+                    movement: 10,
+                    movementHistory: [10],
+                    book: 'The Mom Test · Rob Fitzpatrick',
+                    pages: 4,
+                    mood: 3,
+                    energy: 3,
+                    brainDump: '',
+                    pending: [
+                        { id: 'p1', text: 'Revisar objetivos de 2027', done: false },
+                        { id: 'p2', text: 'Organizar pendientes de la semana', done: false },
+                        { id: 'p3', text: 'Actualizar Google Calendar', done: true }
+                    ],
+                    top3: [
+                        { id: 't1', text: 'Cerrar el plan de la semana', done: false },
+                        { id: 't2', text: 'Avanzar 90 min en el proyecto principal', done: true },
+                        { id: 't3', text: 'Preparar metas de enero', done: false }
+                    ],
+                    plan: [
+                        { id: 'pl1', period: 'Mañana', time: '08:00', title: 'Despertar y agua', duration: '15 min', done: true },
+                        { id: 'pl2', period: 'Mañana', time: '08:30', title: 'Trabajo profundo I', duration: '90 min', done: true },
+                        { id: 'pl3', period: 'Tarde', time: '14:00', title: 'Comer + descanso', duration: '60 min', done: false },
+                        { id: 'pl4', period: 'Tarde', time: '16:00', title: 'Reunión / Clases', duration: '90 min', done: false },
+                        { id: 'pl5', period: 'Noche', time: '20:30', title: 'Gym / Movimiento', duration: '45 min', done: false },
+                        { id: 'pl6', period: 'Noche', time: '22:30', title: 'Lectura y cierre del día', duration: '30 min', done: false }
+                    ],
+                    areas: { Cuerpo: 6, Mente: 8, Trabajo: 7, Dinero: 4, Amor: 8, Familia: 8, Diversión: 7, Crecimiento: 6 }
+                }
+            },
+            weekFilter: 'Todas',
+            weekEvents: [
+                { id: 'e1', day: 0, start: '09:00', duration: 90, title: 'Planificación semanal', category: 'Auto', daysLeft: 1, importance: 'importante' },
+                { id: 'e2', day: 1, start: '16:00', duration: 60, title: 'Dentista', category: 'Personal', daysLeft: 0, importance: 'clave' },
+                { id: 'e3', day: 2, start: '10:30', duration: 120, title: 'Bloque de enfoque', category: 'Clases', daysLeft: 1, importance: 'normal' },
+                { id: 'e4', day: 3, start: '18:00', duration: 60, title: 'Gym', category: 'Auto', daysLeft: 2, importance: 'normal' },
+                { id: 'e5', day: 4, start: '20:00', duration: 120, title: 'Cena fin de año', category: 'Vacaciones', daysLeft: 2, importance: 'clave' },
+                { id: 'e6', day: 5, start: '11:00', duration: 90, title: 'Paseo / Descanso', category: 'Vacaciones', daysLeft: 4, importance: 'normal' }
+            ],
+            ideas: [
+                { id: 'i1', text: 'Automatizar resumen semanal', x: 110, y: 90, color: '#6382ff' },
+                { id: 'i2', text: 'Aprender más sobre inversiones', x: 310, y: 150, color: '#10b981' },
+                { id: 'i3', text: 'Viaje de fin de semana en marzo', x: 180, y: 260, color: '#f59e0b' },
+                { id: 'i4', text: 'Leer 12 libros en 2027', x: 430, y: 70, color: '#ec4899' }
+            ],
+            selectedIdeaId: 'i1',
+            notes: '## Notas rápidas de 2027\n\nAquí puedes escribir tus reflexiones, ideas largas, listas o apuntes. Todo se guarda automáticamente en tu navegador.\n\n- Enfocarse en terminar lo que empiezo.\n- Cuidar el sueño y el movimiento diario.'
+        };
+
+        let state = loadState();
+        let confirmCallback = null;
+        let selectedAreaForRadar = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return structuredClone(DEFAULT_STATE);
+                const parsed = JSON.parse(raw);
+                return { ...structuredClone(DEFAULT_STATE), ...parsed, appearance: { ...DEFAULT_STATE.appearance, ...(parsed.appearance || {}) }, goals: { ...DEFAULT_STATE.goals, ...(parsed.goals || {}) }, gcal: { ...DEFAULT_STATE.gcal, ...(parsed.gcal || {}) }, cardVisibility: { ...DEFAULT_STATE.cardVisibility, ...(parsed.cardVisibility || {}) } };
+            } catch (e) {
+                return structuredClone(DEFAULT_STATE);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('No se pudo guardar en localStorage:', e);
+            }
+        }
+
+        function getDayRecord(dateStr = state.selectedDate) {
+            if (!state.dayData[dateStr]) {
+                state.dayData[dateStr] = {
+                    oneLine: '',
+                    sleep: 7.5,
+                    sleepHistory: [7, 7.5, 8, 7, 8, 7.5, 7.5],
+                    water: 0,
+                    movement: 0,
+                    movementHistory: [],
+                    book: 'The Mom Test · Rob Fitzpatrick',
+                    pages: 0,
+                    mood: 3,
+                    energy: 3,
+                    brainDump: '',
+                    pending: [],
+                    top3: [
+                        { id: uid(), text: '', done: false },
+                        { id: uid(), text: '', done: false },
+                        { id: uid(), text: '', done: false }
+                    ],
+                    plan: [],
+                    areas: { Cuerpo: 6, Mente: 7, Trabajo: 7, Dinero: 5, Amor: 7, Familia: 8, Diversión: 7, Crecimiento: 6 }
+                };
+            }
+            return state.dayData[dateStr];
+        }
+
+        function uid() {
+            return Math.random().toString(36).slice(2, 9);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+        }
+
+        // ============================================================
+        // APARIENCIA & RELOJ
+        // ============================================================
+        function applyAppearance() {
+            const root = document.documentElement;
+            const a = state.appearance;
+            root.style.setProperty('--accent', a.accent);
+            root.style.setProperty('--accent-glow', hexToRgba(a.accent, 0.35));
+            root.style.setProperty('--glass-blur', `${a.blur}px`);
+            root.style.setProperty('--glass-bg', `rgba(20, 25, 42, ${a.opacity})`);
+            root.style.setProperty('--radius', `${a.radius}px`);
+            root.style.setProperty('--bg-dim', a.dim);
+            root.style.setProperty('--bg-image', `url('${a.bgImage}')`);
+
+            const dot = document.getElementById('gcal-status-dot');
+            if (dot) {
+                dot.className = `w-2 h-2 rounded-full ${state.gcal.connected ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-400'}`;
+            }
+        }
+
+        function hexToRgba(hex, alpha) {
+            const clean = hex.replace('#', '');
+            const r = parseInt(clean.substring(0, 2), 16) || 99;
+            const g = parseInt(clean.substring(2, 4), 16) || 130;
+            const b = parseInt(clean.substring(4, 6), 16) || 255;
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        function updateLiveClock() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const clockEl = document.getElementById('live-clock');
+            const dateEl = document.getElementById('live-date');
+            if (clockEl) clockEl.textContent = `${hh}:${mm}`;
+            if (dateEl) dateEl.textContent = `${DAYS_SHORT[now.getDay()]}, ${now.getDate()} ${MONTHS_SHORT[now.getMonth()]}`;
+        }
+
+        // ============================================================
+        // TOAST & CONFIRM MODAL
+        // ============================================================
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const div = document.createElement('div');
+            const colors = { info: 'border-white/15', success: 'border-emerald-400/40', error: 'border-rose-400/40' };
+            div.className = `glass-pill px-4 py-2.5 rounded-xl text-xs text-white border ${colors[type] || colors.info} pointer-events-auto flex items-center gap-2 transition-all`;
+            div.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${type === 'success' ? 'bg-emerald-400' : type === 'error' ? 'bg-rose-400' : 'accent-bg'}"></span>${escapeHtml(msg)}`;
+            container.appendChild(div);
+            setTimeout(() => {
+                div.style.opacity = '0';
+                div.style.transform = 'translateY(8px)';
+                setTimeout(() => div.remove(), 250);
+            }, 3000);
+        }
+
+        function openConfirm(title, msg, cb) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-msg').textContent = msg;
+            confirmCallback = cb;
+            const m = document.getElementById('confirm-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function resolveConfirm(res) {
+            closeModal('confirm-modal');
+            if (confirmCallback) {
+                const cb = confirmCallback;
+                confirmCallback = null;
+                if (res) cb();
+            }
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+
+        // ============================================================
+        // PARSER DE LENGUAJE NATURAL ("dentista martes 16:00")
+        // ============================================================
+        function parseNaturalLanguage(input) {
+            const text = input.trim();
+            if (!text) return null;
+
+            const lower = text.toLowerCase();
+            const dayMap = {
+                'lunes': 0, 'lun': 0,
+                'martes': 1, 'mar': 1,
+                'miércoles': 2, 'miercoles': 2, 'mié': 2, 'mie': 2,
+                'jueves': 3, 'jue': 3,
+                'viernes': 4, 'vie': 4,
+                'sábado': 5, 'sabado': 5, 'sáb': 5, 'sab': 5,
+                'domingo': 6, 'dom': 6
+            };
+
+            let day = 1; // por defecto martes o día actual
+            const nowDay = new Date().getDay();
+            day = nowDay === 0 ? 6 : nowDay - 1;
+            let matchedDay = null;
+            for (const [k, v] of Object.entries(dayMap)) {
+                if (new RegExp(`\\b${k}\\b`, 'i').test(lower)) {
+                    day = v;
+                    matchedDay = k;
+                    break;
+                }
+            }
+
+            let time = '10:00';
+            const timeMatch = lower.match(/\b(\d{1,2}):(\d{2})\b/);
+            if (timeMatch) {
+                time = `${String(timeMatch[1]).padStart(2, '0')}:${timeMatch[2]}`;
+            } else {
+                const hourOnly = lower.match(/\ba las (\d{1,2})\b/);
+                if (hourOnly) time = `${String(hourOnly[1]).padStart(2, '0')}:00`;
+            }
+
+            let title = text
+                .replace(/\b(\d{1,2}):(\d{2})\b/g, '')
+                .replace(/\ba las \d{1,2}\b/gi, '')
+                .replace(/\bcada\b/gi, '');
+            if (matchedDay) title = title.replace(new RegExp(`\\b${matchedDay}\\b`, 'gi'), '');
+            title = title.replace(/\s+/g, ' ').trim();
+            if (!title) title = text;
+            title = title.charAt(0).toUpperCase() + title.slice(1);
+
+            let category = 'Auto';
+            if (/gym|gimnasio|correr|pilates|yoga|entreno/i.test(lower)) category = 'Auto';
+            else if (/clase|curso|examen|estudiar|reunión|reunion/i.test(lower)) category = 'Clases';
+            else if (/viaje|cena|vacaciones|familia|cumple/i.test(lower)) category = 'Vacaciones';
+            else if (/dentista|médico|medico|comprar|llamar/i.test(lower)) category = 'Personal';
+
+            const period = parseInt(time.split(':')[0], 10) < 12 ? 'Mañana' : (parseInt(time.split(':')[0], 10) < 20 ? 'Tarde' : 'Noche');
+
+            return { title, day, start: time, duration: 60, category, period };
+        }
+
+        // ============================================================
+        // NAVEGACIÓN PRINCIPAL
+        // ============================================================
+        function setTab(tab) {
+            state.activeTab = tab;
+            saveState();
+            updateNavButtons();
+            render();
+        }
+
+        function updateNavButtons() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === state.activeTab;
+                if (active) {
+                    btn.className = 'nav-btn px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap bg-white text-slate-900 shadow';
+                } else {
+                    btn.className = 'nav-btn px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-all whitespace-nowrap text-slate-200 hover:bg-white/10';
+                }
+            });
+        }
+
+        function render() {
+            const container = document.getElementById('view-container');
+            if (!container) return;
+
+            if (state.activeTab === 'hoy') container.innerHTML = renderHoy();
+            else if (state.activeTab === 'semana') container.innerHTML = renderSemana();
+            else if (state.activeTab === '2027') container.innerHTML = render2027();
+            else if (state.activeTab === 'mapa') container.innerHTML = renderMapa();
+            else if (state.activeTab === 'notas') container.innerHTML = renderNotas();
+            else if (state.activeTab === 'yo') container.innerHTML = renderYo();
+
+            lucide.createIcons();
+
+            if (state.activeTab === 'mapa' && state.mapSubTab === 'ideas') {
+                initIdeaDragging();
+            }
+        }
+
+        // ============================================================
+        // VISTA: HOY
+        // ============================================================
+        function shiftDay(delta) {
+            const d = new Date(state.selectedDate + 'T12:00:00');
+            d.setDate(d.getDate() + delta);
+            state.selectedDate = d.toISOString().slice(0, 10);
+            saveState();
+            render();
+        }
+
+        function getGreeting() {
+            const h = new Date().getHours();
+            if (h < 12) return 'Buenos días';
+            if (h < 20) return 'Buenas tardes';
+            return 'Buenas noches';
+        }
+
+        function calcTodayProgress(rec) {
+            const total = state.habits.length + rec.pending.length + rec.plan.length;
+            if (total === 0) return 0;
+            const done = state.habits.filter(h => h.done).length + rec.pending.filter(p => p.done).length + rec.plan.filter(p => p.done).length;
+            return Math.round((done / total) * 100);
+        }
+
+        function renderHoy() {
+            const d = new Date(state.selectedDate + 'T12:00:00');
+            const rec = getDayRecord();
+            const v = state.cardVisibility;
+            const progress = calcTodayProgress(rec);
+            const target2027 = new Date('2027-01-01T00:00:00');
+            const daysTo2027 = Math.max(0, Math.ceil((target2027 - d) / (1000 * 60 * 60 * 24)));
+            const yearPct = Math.min(100, Math.max(0, Math.round(((365 - daysTo2027) / 365) * 100)));
+            const ringOffset = 201 - (201 * progress) / 100;
+
+            const sleepBars = (rec.sleepHistory || [7, 8, 6.5, 8, 7.5, 8, rec.sleep]).map((val, i) => {
+                const h = Math.min(100, Math.max(12, Math.round((val / 10) * 100)));
+                const isLast = i === 6;
+                return `<div class="flex flex-col items-center gap-1 flex-1">
+                    <div class="w-full h-14 bg-white/5 rounded-md flex items-end overflow-hidden">
+                        <div class="w-full rounded-md transition-all ${isLast ? 'accent-bg accent-glow' : 'bg-white/25'}" style="height:${h}%"></div>
+                    </div>
+                    <span class="text-[10px] text-slate-400">${['L','M','X','J','V','S','D'][i]}</span>
+                </div>`;
+            }).join('');
+
+            const avgSleep = ((rec.sleepHistory || [7.5]).reduce((a, b) => a + b, 0) / ((rec.sleepHistory || [7.5]).length)).toFixed(1);
+            const pendingCount = rec.pending.filter(p => !p.done).length;
+            const habitsDone = state.habits.filter(h => h.done).length;
+            const planDone = rec.plan.filter(p => p.done).length;
+            const top3Done = rec.top3.filter(t => t.done).length;
+            const waterGoal = state.goals.water || 8;
+            const waterPct = Math.min(100, Math.round((rec.water / waterGoal) * 100));
+            const readingGoal = state.goals.reading || 15;
+            const readingPct = Math.min(100, Math.round((rec.pages / readingGoal) * 100));
+            const moveGoal = state.goals.movement || 30;
+            const moveRingOffset = 176 - (176 * Math.min(100, (rec.movement / moveGoal) * 100)) / 100;
+
+            return `
+            <div class="view-enter space-y-4">
+                <div class="flex justify-end">
+                    <button onclick="openOrganizeModal()" class="text-xs text-slate-300 hover:text-white glass-pill px-3 py-1.5 rounded-full flex items-center gap-1.5 transition">
+                        <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Organizar tarjetas
+                    </button>
+                </div>
+
+                <!-- Fila 1 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+                    ${v.hero ? `
+                    <section class="glass-card p-5 lg:col-span-5 flex flex-col justify-between">
+                        <div class="flex items-start justify-between gap-4">
+                            <div>
+                                <div class="text-xs uppercase tracking-widest text-slate-300 mb-1">${DAYS_SHORT[d.getDay()]}</div>
+                                <div class="font-display font-extrabold text-5xl sm:text-6xl leading-none tracking-tight">
+                                    <span class="text-white">${MONTHS_SHORT[d.getMonth()]}</span>
+                                    <span class="accent-text">${d.getDate()}</span>
+                                </div>
+                                <div class="mt-3 font-semibold text-base text-white">${getGreeting()}, ${escapeHtml(state.userName)}.</div>
+                                <div class="text-xs text-slate-300 mt-0.5">${rec.plan.length - planDone > 0 ? `Te quedan ${rec.plan.length - planDone} bloques en la agenda de hoy.` : 'No queda nada pendiente en la agenda de hoy.'}</div>
+                            </div>
+                            <div class="relative w-20 h-20 shrink-0">
+                                <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                                    <circle cx="40" cy="40" r="32" stroke="rgba(255,255,255,0.1)" stroke-width="7" fill="none"/>
+                                    <circle cx="40" cy="40" r="32" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" fill="none" stroke-dasharray="201" stroke-dashoffset="${ringOffset}" style="transition:stroke-dashoffset 0.5s ease"/>
+                                </svg>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                    <span class="font-display font-bold text-lg leading-none">${progress}%</span>
+                                    <span class="text-[10px] text-slate-400">hoy</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-5">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="shiftDay(-1)" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                                    <button onclick="shiftDay(1)" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                                </div>
+                                <span class="text-xs text-slate-300">${MONTHS_LONG[d.getMonth()]} de ${d.getFullYear()}</span>
+                            </div>
+                            <div class="flex justify-between text-[11px] text-slate-300 mb-1.5">
+                                <span>${daysTo2027} ${daysTo2027 === 1 ? 'día' : 'días'} para 2027</span>
+                                <span>${yearPct}%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full accent-bg accent-glow rounded-full transition-all" style="width:${yearPct}%"></div>
+                            </div>
+                        </div>
+                    </section>` : ''}
+
+                    ${v.word2027 ? `
+                    <section class="glass-card p-5 lg:col-span-2 flex flex-col justify-between bg-gradient-to-br from-white/5 to-amber-500/10">
+                        <div class="flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-slate-300">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 accent-text"></i> 2027
+                        </div>
+                        <div class="my-3">
+                            <input type="text" value="${escapeHtml(state.yearWord)}" onchange="updateYearWord(this.value)"
+                                class="bg-transparent font-display font-extrabold text-3xl text-white w-full focus:outline-none focus:border-b focus:border-white/40 tracking-tight" />
+                            <textarea rows="3" onchange="updateYearQuote(this.value)"
+                                class="bg-transparent text-xs text-slate-300 w-full mt-2 resize-none focus:outline-none">${escapeHtml(state.yearQuote)}</textarea>
+                        </div>
+                    </section>` : ''}
+
+                    ${v.pending ? `
+                    <section class="glass-card p-5 lg:col-span-3 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
+                                <i data-lucide="list-todo" class="w-3.5 h-3.5 accent-text"></i> Pendientes
+                            </div>
+                            <span class="text-[11px] text-slate-400">${pendingCount} sin hacer</span>
+                        </div>
+                        <form onsubmit="addPending(event)" class="mb-3">
+                            <input id="pending-input" type="text" placeholder="Algo sin hora..." class="glass-input w-full px-3 py-2 text-xs">
+                        </form>
+                        <div class="space-y-2 max-h-40 overflow-y-auto pr-1 flex-1">
+                            ${rec.pending.map(p => `
+                                <div class="flex items-center gap-2.5 group text-xs">
+                                    <button onclick="togglePending('${p.id}')" class="circle-check ${p.done ? 'checked' : ''}">
+                                        ${p.done ? '<i data-lucide="check" class="w-3 h-3 text-white"></i>' : ''}
+                                    </button>
+                                    <span class="flex-1 ${p.done ? 'line-through text-slate-400' : 'text-slate-100'}">${escapeHtml(p.text)}</span>
+                                    <button onclick="deletePending('${p.id}')" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-400 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>` : ''}
+
+                    ${v.oneLine ? `
+                    <section class="glass-card p-5 lg:col-span-2 flex flex-col">
+                        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-200 mb-3">
+                            <i data-lucide="pen-line" class="w-3.5 h-3.5 accent-text"></i> Una línea al día
+                        </div>
+                        <textarea onchange="updateOneLine(this.value)" placeholder="¿Qué merece la pena recordar?"
+                            class="glass-input flex-1 w-full p-3 text-xs resize-none min-h-[120px]">${escapeHtml(rec.oneLine)}</textarea>
+                    </section>` : ''}
+                </div>
+
+                <!-- Fila 2 -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    ${v.planHoy ? `
+                    <section class="glass-card p-5 lg:col-span-4 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 accent-text"></i> Plan de hoy
+                            </div>
+                            <span class="text-[11px] text-slate-400">${planDone} de ${rec.plan.length}</span>
+                        </div>
+                        <div class="space-y-4 flex-1 max-h-[430px] overflow-y-auto pr-1">
+                            ${['Mañana', 'Tarde', 'Noche'].map(period => {
+                                const items = rec.plan.filter(x => x.period === period);
+                                return `<div>
+                                    <div class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold mb-2">${period}</div>
+                                    <div class="space-y-2">
+                                        ${items.length ? items.map(item => `
+                                            <div class="flex items-center gap-3 p-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] transition group">
+                                                <span class="text-[11px] font-mono text-slate-300 w-10 shrink-0">${item.time}</span>
+                                                <div class="flex-1 min-w-0">
+                                                    <div class="text-xs font-medium ${item.done ? 'line-through text-slate-400' : 'text-white'} truncate">${escapeHtml(item.title)}</div>
+                                                    <div class="text-[10px] text-slate-400">${escapeHtml(item.duration || '30 min')}</div>
+                                                </div>
+                                                <button onclick="togglePlan('${item.id}')" class="circle-check ${item.done ? 'checked' : ''}">
+                                                    ${item.done ? '<i data-lucide="check" class="w-3 h-3 text-white"></i>' : ''}
+                                                </button>
+                                            </div>
+                                        `).join('') : '<div class="text-[11px] text-slate-500 italic pl-1">Sin bloques</div>'}
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                        <form onsubmit="addQuickPlan(event)" class="mt-3 pt-3 border-t border-white/10">
+                            <input id="quick-plan-input" type="text" placeholder="Añadir rápido: comida con Sam 13:00" class="glass-input w-full px-3 py-2 text-xs">
+                        </form>
+                    </section>` : ''}
+
+                    <!-- Columna derecha anidada -->
+                    <div class="${v.planHoy ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${v.sleep ? `
+                            <section class="glass-card p-5 flex flex-col justify-between">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-200"><i data-lucide="moon" class="w-3.5 h-3.5 accent-text"></i> Sueño</div>
+                                    <span class="text-[11px] text-slate-400">media ${avgSleep}h</span>
+                                </div>
+                                <div class="flex items-center justify-between my-2">
+                                    <div class="font-display font-bold text-4xl text-white">${rec.sleep}<span class="text-lg text-slate-400 ml-0.5">h</span></div>
+                                    <div class="flex items-center gap-1.5">
+                                        <button onclick="adjustSleep(-0.5)" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">-</button>
+                                        <button onclick="adjustSleep(0.5)" class="w-8 h-8 rounded-full accent-bg hover:opacity-90 flex items-center justify-center text-sm">+</button>
+                                    </div>
+                                </div>
+                                <div class="flex items-end gap-1.5 mt-2">${sleepBars}</div>
+                            </section>` : ''}
+
+                            ${v.water ? `
+                            <section class="glass-card p-5 flex flex-col justify-between">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-200"><i data-lucide="droplets" class="w-3.5 h-3.5 accent-text"></i> Agua</div>
+                                    <span class="text-[11px] text-slate-400">meta ${waterGoal}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-3 my-2">
+                                    <div class="water-vessel">
+                                        <div class="water-fill" style="height:${waterPct}%"></div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-display font-bold text-4xl text-white">${rec.water}<span class="text-lg text-slate-400">/${waterGoal}</span></div>
+                                        <div class="flex items-center justify-end gap-1.5 mt-2">
+                                            <button onclick="adjustWater(-1)" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">-</button>
+                                            <button onclick="adjustWater(1)" class="w-8 h-8 rounded-full accent-bg hover:opacity-90 flex items-center justify-center text-sm">+</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>` : ''}
+
+                            ${v.habits ? `
+                            <section class="glass-card p-5 flex flex-col sm:col-span-2 lg:col-span-1">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-200"><i data-lucide="repeat" class="w-3.5 h-3.5 accent-text"></i> Hábitos</div>
+                                    <span class="text-[11px] text-slate-400">${habitsDone}/${state.habits.length}</span>
+                                </div>
+                                <div class="space-y-2.5 flex-1">
+                                    ${state.habits.map(h => `
+                                        <div class="flex items-center gap-2.5 text-xs">
+                                            <button onclick="toggleHabit('${h.id}')" class="circle-check ${h.done ? 'checked' : ''}">
+                                                ${h.done ? '<i data-lucide="check" class="w-3 h-3 text-white"></i>' : ''}
+                                            </button>
+                                            <span class="${h.done ? 'line-through text-slate-400' : 'text-slate-100'}">${escapeHtml(h.text)}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </section>` : ''}
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                            ${v.streaks ? `
+                            <section class="glass-card p-5 md:col-span-7 flex flex-col justify-between">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-200"><i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i> Rachas</div>
+                                    <button onclick="addStreakPrompt()" class="text-[11px] accent-text hover:underline">+ Añadir racha</button>
+                                </div>
+                                <div class="space-y-3">
+                                    ${state.streaks.map(s => `
+                                        <div class="flex items-center justify-between gap-3 pb-2.5 border-b border-white/10 last:border-0 last:pb-0">
+                                            <div class="flex items-center gap-3 min-w-0">
+                                                <div class="text-center shrink-0 w-10">
+                                                    <div class="font-display font-bold text-2xl leading-none text-white">${s.days}</div>
+                                                    <div class="text-[9px] text-slate-400 uppercase">días</div>
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <div class="text-xs font-medium text-white truncate">${escapeHtml(s.title)}</div>
+                                                    <div class="text-[10px] text-slate-400">récord: ${s.record} días</div>
+                                                </div>
+                                            </div>
+                                            <button onclick="relapseStreak('${s.id}')" class="px-3 py-1 rounded-full text-[11px] bg-white/10 hover:bg-rose-500/30 text-slate-200 transition shrink-0">Recaí</button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </section>` : ''}
+
+                            ${v.top3 ? `
+                            <section class="glass-card p-5 md:col-span-5">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-200"><i data-lucide="star" class="w-3.5 h-3.5 accent-text"></i> Top 3</div>
+                                    <span class="text-[11px] text-slate-400">${top3Done}/3</span>
+                                </div>
+                                <div class="space-y-2.5">
+                                    ${rec.top3.map((t, idx) => `
+                                        <div class="flex items-center gap-2.5">
+                                            <button onclick="toggleTop3('${t.id}')" class="circle-check ${t.done ? 'checked' : ''}">
+                                                ${t.done ? '<i data-lucide="check" class="w-3 h-3 text-white"></i>' : ''}
+                                            </button>
+                                            <input type="text" value="${escapeHtml(t.text)}" placeholder="Prioridad ${idx + 1}"
+                                                onchange="updateTop3Text('${t.id}', this.value)"
+                                                class="bg-transparent text-xs flex-1 focus:outline-none focus:border-b focus:border-white/30 ${t.done ? 'line-through text-slate-400' : 'text-white'}" />
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </section>` : ''}
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                            ${v.movement ? `
+                            <section class="glass-card p-5 md:col-span-5 flex flex-col justify-between">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-200"><i data-lucide="activity" class="w-3.5 h-3.5 accent-text"></i> Movimiento</div>
+                                    <span class="text-[11px] text-slate-400">meta ${moveGoal} min</span>
+                                </div>
+                                <div class="flex items-center gap-4 mt-1">
+                                    <div class="relative w-16 h-16 shrink-0">
+                                        <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                                            <circle cx="32" cy="32" r="28" stroke="rgba(255,255,255,0.1)" stroke-width="6" fill="none"/>
+                                            <circle cx="32" cy="32" r="28" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" fill="none" stroke-dasharray="176" stroke-dashoffset="${moveRingOffset}" style="transition:stroke-dashoffset 0.4s ease"/>
+                                        </svg>
+                                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                            <span class="font-display font-bold text-base leading-none">${rec.movement}</span>
+                                            <span class="text-[9px] text-slate-400">min</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex-1 flex flex-col gap-1.5">
+                                        <button onclick="addMovement(10)" class="accent-bg hover:opacity-90 text-white text-xs font-semibold py-1.5 rounded-xl">+10 min</button>
+                                        <div class="flex gap-1.5">
+                                            <button onclick="addMovement(20)" class="flex-1 bg-white/10 hover:bg-white/20 text-white text-xs py-1.5 rounded-xl">+20 min</button>
+                                            <button onclick="undoMovement()" class="px-2.5 bg-white/5 hover:bg-white/15 text-slate-300 text-[11px] rounded-xl">Deshacer</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>` : ''}
+
+                            ${v.brainDump ? `
+                            <section class="glass-card p-5 md:col-span-7 flex flex-col">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-200"><i data-lucide="brain" class="w-3.5 h-3.5 accent-text"></i> Vacía la cabeza</div>
+                                    <span class="text-[11px] text-slate-400">una idea por línea</span>
+                                </div>
+                                <textarea id="brain-dump-text" onchange="updateBrainDump(this.value)" placeholder="dentista martes 16:00&#10;gimnasio viernes 18:00&#10;comprar flores"
+                                    class="glass-input w-full p-2.5 text-xs resize-none flex-1 min-h-[70px]">${escapeHtml(rec.brainDump)}</textarea>
+                                <div class="flex justify-end mt-2">
+                                    <button onclick="sortBrainDump()" class="accent-bg hover:opacity-90 text-white text-xs font-semibold px-4 py-1.5 rounded-xl flex items-center gap-1.5">
+                                        Ordenar <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </section>` : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fila 3 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+                    ${v.reading ? `
+                    <section class="glass-card p-5 lg:col-span-3 flex flex-col justify-between">
+                        <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-200 mb-2"><i data-lucide="book-open" class="w-3.5 h-3.5 accent-text"></i> Lectura</div>
+                        <input type="text" value="${escapeHtml(rec.book)}" onchange="updateBook(this.value)" class="bg-transparent text-xs text-slate-300 focus:outline-none focus:border-b focus:border-white/30 mb-3" />
+                        <div class="font-display font-bold text-3xl text-white mb-2">${rec.pages} <span class="text-sm font-normal text-slate-400">/ ${readingGoal} págs.</span></div>
+                        <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden mb-3">
+                            <div class="h-full accent-bg rounded-full transition-all" style="width:${readingPct}%"></div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="adjustPages(-1)" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-sm">-</button>
+                            <button onclick="adjustPages(1)" class="w-8 h-8 rounded-full accent-bg hover:opacity-90 text-sm">+</button>
+                            <button onclick="adjustPages(5)" class="px-3 h-8 rounded-full bg-white/10 hover:bg-white/20 text-xs">+5</button>
+                        </div>
+                    </section>` : ''}
+
+                    ${v.mood ? `
+                    <section class="glass-card p-5 lg:col-span-3 flex flex-col justify-between gap-3">
+                        <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-200"><i data-lucide="heart-pulse" class="w-3.5 h-3.5 accent-text"></i> Cómo estás</div>
+                        <div>
+                            <div class="text-[11px] text-slate-300 mb-1.5">Ánimo · ${['Fatal','Bajo','Normal','Bien','Genial'][rec.mood - 1]}</div>
+                            <div class="grid grid-cols-5 gap-1.5">
+                                ${['Fatal','Bajo','Normal','Bien','Genial'].map((lbl, i) => `
+                                    <button onclick="setMood(${i + 1})" class="py-2 rounded-xl text-[10px] font-medium transition ${rec.mood === i + 1 ? 'accent-bg text-white accent-glow' : 'bg-white/5 text-slate-300 hover:bg-white/15'}">${lbl}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] text-slate-300 mb-1.5">Energía · ${['Nada','Baja','Media','Alta','Tope'][rec.energy - 1]}</div>
+                            <div class="grid grid-cols-5 gap-1.5">
+                                ${['Nada','Baja','Media','Alta','Tope'].map((lbl, i) => `
+                                    <button onclick="setEnergy(${i + 1})" class="py-2 rounded-xl text-[10px] font-medium transition ${rec.energy === i + 1 ? 'accent-bg text-white accent-glow' : 'bg-white/5 text-slate-300 hover:bg-white/15'}">${lbl}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </section>` : ''}
+
+                    ${v.areas ? `
+                    <section class="glass-card p-5 lg:col-span-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-200"><i data-lucide="radar" class="w-3.5 h-3.5 accent-text"></i> Mis áreas hoy</div>
+                            <span class="text-[11px] text-slate-400">de 0 a 10</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                            ${AREA_NAMES.map(area => {
+                                const val = rec.areas[area] ?? 5;
+                                return `<div>
+                                    <div class="flex items-baseline justify-between mb-1">
+                                        <span class="text-xs font-medium text-slate-200">${area}</span>
+                                        <span class="font-display font-bold text-lg text-white">${val}</span>
+                                    </div>
+                                    <div class="flex gap-1">
+                                        ${Array.from({length: 10}, (_, i) => `
+                                            <button onclick="setAreaScore('${area}', ${i + 1})" class="h-2.5 flex-1 rounded-sm transition ${i < val ? 'accent-bg' : 'bg-white/10 hover:bg-white/25'}" title="${i + 1}"></button>
+                                        `).join('')}
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </section>` : ''}
+                </div>
+            </div>`;
+        }
+
+        // Acciones de la vista Hoy
+        function updateYearWord(v) { state.yearWord = v.trim() || 'FOCUSED.'; saveState(); }
+        function updateYearQuote(v) { state.yearQuote = v; saveState(); }
+        function updateOneLine(v) { getDayRecord().oneLine = v; saveState(); }
+        function addPending(e) {
+            e.preventDefault();
+            const inp = document.getElementById('pending-input');
+            if (!inp.value.trim()) return;
+            getDayRecord().pending.unshift({ id: uid(), text: inp.value.trim(), done: false });
+            inp.value = ''; saveState(); render();
+        }
+        function togglePending(id) {
+            const p = getDayRecord().pending.find(x => x.id === id);
+            if (p) p.done = !p.done;
+            saveState(); render();
+        }
+        function deletePending(id) {
+            const rec = getDayRecord();
+            rec.pending = rec.pending.filter(x => x.id !== id);
+            saveState(); render();
+        }
+        function togglePlan(id) {
+            const p = getDayRecord().plan.find(x => x.id === id);
+            if (p) p.done = !p.done;
+            saveState(); render();
+        }
+        function addQuickPlan(e) {
+            e.preventDefault();
+            const inp = document.getElementById('quick-plan-input');
+            const parsed = parseNaturalLanguage(inp.value);
+            if (!parsed) return;
+            getDayRecord().plan.push({ id: uid(), period: parsed.period, time: parsed.start, title: parsed.title, duration: '60 min', done: false });
+            inp.value = ''; saveState(); render();
+            showToast(`Añadido: ${parsed.title} (${parsed.start})`, 'success');
+        }
+        function adjustSleep(delta) {
+            const rec = getDayRecord();
+            rec.sleep = Math.max(0, Math.min(14, Math.round((rec.sleep + delta) * 2) / 2));
+            if (!rec.sleepHistory) rec.sleepHistory = [7,7.5,8,7,8,7.5,rec.sleep];
+            rec.sleepHistory[6] = rec.sleep;
+            saveState(); render();
+        }
+        function adjustWater(delta) {
+            const rec = getDayRecord();
+            rec.water = Math.max(0, Math.min(20, rec.water + delta));
+            saveState(); render();
+        }
+        function toggleHabit(id) {
+            const h = state.habits.find(x => x.id === id);
+            if (h) h.done = !h.done;
+            saveState(); render();
+        }
+        function addStreakPrompt() {
+            state.streaks.push({ id: uid(), title: 'Nueva racha diaria', days: 1, record: 1 });
+            saveState(); render();
+            showToast('Racha añadida', 'success');
+        }
+        function relapseStreak(id) {
+            const s = state.streaks.find(x => x.id === id);
+            if (!s) return;
+            openConfirm('Reiniciar racha', `¿Reiniciar "${s.title}"? Tu récord actual de ${s.record} días se conservará.`, () => {
+                s.record = Math.max(s.record, s.days);
+                s.days = 0;
+                saveState(); render();
+                showToast('Racha reiniciada. ¡Ánimo!', 'info');
+            });
+        }
+        function toggleTop3(id) {
+            const t = getDayRecord().top3.find(x => x.id === id);
+            if (t) t.done = !t.done;
+            saveState(); render();
+        }
+        function updateTop3Text(id, val) {
+            const t = getDayRecord().top3.find(x => x.id === id);
+            if (t) t.text = val;
+            saveState();
+        }
+        function addMovement(min) {
+            const rec = getDayRecord();
+            rec.movement += min;
+            if (!rec.movementHistory) rec.movementHistory = [];
+            rec.movementHistory.push(min);
+            saveState(); render();
+        }
+        function undoMovement() {
+            const rec = getDayRecord();
+            if (rec.movementHistory && rec.movementHistory.length) {
+                const last = rec.movementHistory.pop();
+                rec.movement = Math.max(0, rec.movement - last);
+                saveState(); render();
+            }
+        }
+        function updateBrainDump(val) { getDayRecord().brainDump = val; saveState(); }
+        function sortBrainDump() {
+            const el = document.getElementById('brain-dump-text');
+            const lines = (el ? el.value : getDayRecord().brainDump).split('\n').map(l => l.trim()).filter(Boolean);
+            if (!lines.length) { showToast('Escribe al menos una idea para ordenar.', 'info'); return; }
+            let addedCal = 0, addedPend = 0;
+            lines.forEach(line => {
+                if (/\d{1,2}:\d{2}|lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo/i.test(line)) {
+                    const p = parseNaturalLanguage(line);
+                    if (p) {
+                        state.weekEvents.push({ id: uid(), day: p.day, start: p.start, duration: 60, title: p.title, category: p.category, daysLeft: p.day, importance: 'normal' });
+                        getDayRecord().plan.push({ id: uid(), period: p.period, time: p.start, title: p.title, duration: '60 min', done: false });
+                        addedCal++;
+                    }
+                } else {
+                    getDayRecord().pending.unshift({ id: uid(), text: line, done: false });
+                    addedPend++;
+                }
+            });
+            getDayRecord().brainDump = '';
+            saveState(); render();
+            showToast(`Ordenado: ${addedCal} al calendario/plan y ${addedPend} a pendientes.`, 'success');
+        }
+        function updateBook(val) { getDayRecord().book = val; saveState(); }
+        function adjustPages(d) {
+            const rec = getDayRecord();
+            rec.pages = Math.max(0, rec.pages + d);
+            saveState(); render();
+        }
+        function setMood(m) { getDayRecord().mood = m; saveState(); render(); }
+        function setEnergy(e) { getDayRecord().energy = e; saveState(); render(); }
+        function setAreaScore(area, val) {
+            getDayRecord().areas[area] = val;
+            saveState(); render();
+        }
+
+        function openOrganizeModal() {
+            const labels = {
+                hero: 'Cabecera y fecha',
+                word2027: 'Palabra 2027',
+                pending: 'Pendientes',
+                oneLine: 'Una línea al día',
+                planHoy: 'Plan de hoy',
+                sleep: 'Sueño',
+                water: 'Agua',
+                habits: 'Hábitos',
+                streaks: 'Rachas',
+                top3: 'Top 3',
+                movement: 'Movimiento',
+                brainDump: 'Vacía la cabeza',
+                reading: 'Lectura',
+                mood: 'Cómo estás',
+                areas: 'Mis áreas hoy'
+            };
+            document.getElementById('organize-list').innerHTML = Object.entries(labels).map(([k, lbl]) => `
+                <label class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 hover:bg-white/10 cursor-pointer text-xs">
+                    <span>${lbl}</span>
+                    <input type="checkbox" ${state.cardVisibility[k] ? 'checked' : ''} onchange="toggleCardVis('${k}', this.checked)" class="w-4 h-4 accent-blue-500">
+                </label>
+            `).join('');
+            const m = document.getElementById('organize-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function toggleCardVis(k, checked) {
+            state.cardVisibility[k] = checked;
+            saveState(); render();
+        }
+
+        // ============================================================
+        // VISTA: SEMANA
+        // ============================================================
+        function renderSemana() {
+            const hours = Array.from({ length: 15 }, (_, i) => i + 8); // 08:00 a 22:00
+            const filtered = state.weekFilter === 'Todas' ? state.weekEvents : state.weekEvents.filter(e => e.category === state.weekFilter);
+            const totalMin = filtered.reduce((sum, e) => sum + Number(e.duration || 60), 0);
+            const plannedHours = (totalMin / 60).toFixed(1);
+            const rec = getDayRecord();
+
+            return `
+            <div class="view-enter space-y-4">
+                <div class="glass-card p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mr-2">28 DIC – 3 ENE</h2>
+                            ${['Todas', 'Auto', 'Vacaciones', 'Clases'].map(cat => `
+                                <button onclick="setWeekFilter('${cat}')" class="px-3 py-1.5 rounded-full text-xs font-medium transition ${state.weekFilter === cat ? 'accent-bg text-white accent-glow' : 'bg-white/10 text-slate-300 hover:bg-white/20'}">${cat}</button>
+                            `).join('')}
+                        </div>
+                        <form onsubmit="addNaturalWeekEvent(event)" class="flex-1 min-w-[240px] max-w-md flex gap-2">
+                            <input id="week-nl-input" type="text" placeholder="Escríbelo como lo dirías: dentista martes 16:00" class="glass-input w-full px-3 py-2 text-xs">
+                            <button type="submit" class="accent-bg hover:opacity-90 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">Añadir</button>
+                        </form>
+                    </div>
+
+                    <!-- Calendario semanal -->
+                    <div class="overflow-x-auto pb-2">
+                        <div class="min-w-[820px]">
+                            <div class="grid grid-cols-8 gap-1 mb-2">
+                                <div class="text-[11px] text-slate-400"></div>
+                                ${DAYS_WEEK.map((d, i) => `
+                                    <div class="text-center py-1.5 rounded-xl ${i === 1 ? 'bg-white/10 border border-white/15' : ''}">
+                                        <div class="text-[10px] text-slate-400">${d}</div>
+                                        <div class="font-display font-bold text-lg ${i === 1 ? 'accent-text' : 'text-white'}">${[28,29,30,31,1,2,3][i]}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="grid grid-cols-8 gap-1 relative">
+                                <div>
+                                    ${hours.map(h => `<div class="h-12 text-[10px] text-slate-400 pr-2 text-right">${String(h).padStart(2,'0')}:00</div>`).join('')}
+                                </div>
+                                ${DAYS_WEEK.map((_, dayIdx) => {
+                                    const dayEvents = filtered.filter(e => e.day === dayIdx);
+                                    return `<div class="relative border-l border-white/10 min-h-[720px]" onclick="openNewEventModal(${dayIdx})">
+                                        ${hours.map(() => `<div class="h-12 border-t border-white/[0.06] hover:bg-white/[0.03] cursor-pointer"></div>`).join('')}
+                                        ${dayEvents.map(ev => {
+                                            const [hh, mm] = ev.start.split(':').map(Number);
+                                            const top = Math.max(0, (hh - 8) * 48 + (mm / 60) * 48);
+                                            const height = Math.max(30, (ev.duration / 60) * 48);
+                                            const col = CATEGORY_COLORS[ev.category] || '#6382ff';
+                                            return `<div onclick="event.stopPropagation(); openEditEventModal('${ev.id}')"
+                                                style="top:${top}px; height:${height}px; background:${hexToRgba(col, 0.28)}; border-left:3px solid ${col};"
+                                                class="absolute left-1 right-1 rounded-lg px-2 py-1 cursor-pointer hover:brightness-125 transition overflow-hidden backdrop-blur-md">
+                                                <div class="text-[11px] font-semibold text-white truncate">${escapeHtml(ev.title)}</div>
+                                                <div class="text-[10px] text-slate-200">${ev.start} · ${ev.duration}m</div>
+                                            </div>`;
+                                        }).join('')}
+                                    </div>`;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- La semana en números -->
+                <div class="glass-card p-5">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-300 mb-3">La semana en números</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                        <div class="p-3 rounded-xl bg-white/5"><div class="text-[10px] text-slate-400">Horas hechas</div><div class="font-display font-bold text-xl text-white">${(Number(plannedHours)*0.65).toFixed(1)}h</div></div>
+                        <div class="p-3 rounded-xl bg-white/5"><div class="text-[10px] text-slate-400">Horas planeadas</div><div class="font-display font-bold text-xl text-white">${plannedHours}h</div></div>
+                        <div class="p-3 rounded-xl bg-white/5"><div class="text-[10px] text-slate-400">Sueño medio</div><div class="font-display font-bold text-xl text-white">${rec.sleep}h</div></div>
+                        <div class="p-3 rounded-xl bg-white/5"><div class="text-[10px] text-slate-400">Agua media</div><div class="font-display font-bold text-xl text-white">${rec.water} vasos</div></div>
+                        <div class="p-3 rounded-xl bg-white/5"><div class="text-[10px] text-slate-400">Movimiento</div><div class="font-display font-bold text-xl text-white">${rec.movement} min</div></div>
+                        <div class="p-3 rounded-xl bg-white/5"><div class="text-[10px] text-slate-400">Páginas</div><div class="font-display font-bold text-xl text-white">${rec.pages} págs.</div></div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function setWeekFilter(cat) { state.weekFilter = cat; saveState(); render(); }
+        function addNaturalWeekEvent(e) {
+            e.preventDefault();
+            const inp = document.getElementById('week-nl-input');
+            const parsed = parseNaturalLanguage(inp.value);
+            if (!parsed) return;
+            state.weekEvents.push({ id: uid(), day: parsed.day, start: parsed.start, duration: 60, title: parsed.title, category: parsed.category, daysLeft: parsed.day, importance: 'normal' });
+            inp.value = ''; saveState(); render();
+            showToast(`Evento creado: ${parsed.title}`, 'success');
+        }
+
+        function openNewEventModal(day = 0) {
+            document.getElementById('event-modal-title').textContent = 'Nuevo evento';
+            document.getElementById('ev-id').value = '';
+            document.getElementById('ev-title').value = '';
+            document.getElementById('ev-day').value = day;
+            document.getElementById('ev-start').value = '10:00';
+            document.getElementById('ev-duration').value = '60';
+            document.getElementById('ev-category').value = 'Auto';
+            document.getElementById('ev-days-left').value = '3';
+            document.getElementById('ev-importance').value = 'normal';
+            document.getElementById('ev-delete-btn').classList.add('hidden');
+            const m = document.getElementById('event-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function openEditEventModal(id) {
+            const ev = state.weekEvents.find(x => x.id === id);
+            if (!ev) return;
+            document.getElementById('event-modal-title').textContent = 'Editar evento';
+            document.getElementById('ev-id').value = ev.id;
+            document.getElementById('ev-title').value = ev.title;
+            document.getElementById('ev-day').value = ev.day;
+            document.getElementById('ev-start').value = ev.start;
+            document.getElementById('ev-duration').value = ev.duration;
+            document.getElementById('ev-category').value = ev.category;
+            document.getElementById('ev-days-left').value = ev.daysLeft ?? 3;
+            document.getElementById('ev-importance').value = ev.importance || 'normal';
+            document.getElementById('ev-delete-btn').classList.remove('hidden');
+            const m = document.getElementById('event-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function saveEventFromModal(e) {
+            e.preventDefault();
+            const id = document.getElementById('ev-id').value;
+            const obj = {
+                id: id || uid(),
+                title: document.getElementById('ev-title').value.trim(),
+                day: Number(document.getElementById('ev-day').value),
+                start: document.getElementById('ev-start').value,
+                duration: Number(document.getElementById('ev-duration').value),
+                category: document.getElementById('ev-category').value,
+                daysLeft: Number(document.getElementById('ev-days-left').value),
+                importance: document.getElementById('ev-importance').value
+            };
+            if (id) {
+                const idx = state.weekEvents.findIndex(x => x.id === id);
+                if (idx >= 0) state.weekEvents[idx] = obj;
+            } else {
+                state.weekEvents.push(obj);
+            }
+            closeModal('event-modal'); saveState(); render();
+            showToast('Evento guardado', 'success');
+        }
+
+        function deleteEventFromModal() {
+            const id = document.getElementById('ev-id').value;
+            state.weekEvents = state.weekEvents.filter(x => x.id !== id);
+            closeModal('event-modal'); saveState(); render();
+            showToast('Evento eliminado', 'info');
+        }
+
+        // ============================================================
+        // VISTA: 2027 (Rueda de la vida + 2027 en días)
+        // ============================================================
+        function render2027() {
+            const rec = getDayRecord();
+            const cx = 160, cy = 160, rMax = 115;
+            const pts = AREA_NAMES.map((area, i) => {
+                const angle = (Math.PI * 2 * i) / AREA_NAMES.length - Math.PI / 2;
+                const val = (rec.areas[area] ?? 5) / 10;
+                return {
+                    x: cx + Math.cos(angle) * rMax * val,
+                    y: cy + Math.sin(angle) * rMax * val,
+                    lx: cx + Math.cos(angle) * (rMax + 26),
+                    ly: cy + Math.sin(angle) * (rMax + 26),
+                    area
+                };
+            });
+            const polygonPoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+            return `
+            <div class="view-enter space-y-4">
+                <div class="glass-card p-6 text-center">
+                    <div class="text-xs uppercase tracking-[0.25em] text-slate-300 mb-1">Palabra del año 2027</div>
+                    <div class="font-display font-extrabold text-5xl sm:text-6xl text-white tracking-tight">${escapeHtml(state.yearWord)}</div>
+                    <p class="text-sm text-slate-300 mt-2 max-w-xl mx-auto">${escapeHtml(state.yearQuote)}</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="glass-card p-6 lg:col-span-6 flex flex-col items-center">
+                        <h3 class="font-display font-bold text-lg text-white mb-2 self-start">Rueda de la vida</h3>
+                        <svg viewBox="0 0 320 320" class="w-full max-w-[340px]">
+                            ${[0.25, 0.5, 0.75, 1].map(lvl => {
+                                const ring = AREA_NAMES.map((_, i) => {
+                                    const ang = (Math.PI * 2 * i) / AREA_NAMES.length - Math.PI / 2;
+                                    return `${(cx + Math.cos(ang)*rMax*lvl).toFixed(1)},${(cy + Math.sin(ang)*rMax*lvl).toFixed(1)}`;
+                                }).join(' ');
+                                return `<polygon points="${ring}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>`;
+                            }).join('')}
+                            ${AREA_NAMES.map((_, i) => {
+                                const ang = (Math.PI * 2 * i) / AREA_NAMES.length - Math.PI / 2;
+                                return `<line x1="${cx}" y1="${cy}" x2="${(cx+Math.cos(ang)*rMax).toFixed(1)}" y2="${(cy+Math.sin(ang)*rMax).toFixed(1)}" stroke="rgba(255,255,255,0.1)"/>`;
+                            }).join('')}
+                            <polygon points="${polygonPoints}" fill="var(--accent-glow)" stroke="var(--accent)" stroke-width="2.5"/>
+                            ${pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="var(--accent)"/>`).join('')}
+                            ${pts.map(p => `<text x="${p.lx.toFixed(1)}" y="${p.ly.toFixed(1)}" fill="#e2e8f0" font-size="10" font-weight="600" text-anchor="middle" dominant-baseline="middle">${p.area}</text>`).join('')}
+                        </svg>
+                    </div>
+
+                    <div class="glass-card p-6 lg:col-span-6">
+                        <h3 class="font-display font-bold text-lg text-white mb-4">Ajustar puntuaciones</h3>
+                        <div class="space-y-3.5">
+                            ${AREA_NAMES.map(area => {
+                                const val = rec.areas[area] ?? 5;
+                                return `<div>
+                                    <div class="flex justify-between text-xs mb-1"><span class="text-slate-200 font-medium">${area}</span><span class="font-display font-bold text-white">${val}/10</span></div>
+                                    <input type="range" min="0" max="10" value="${val}" oninput="setAreaScore('${area}', Number(this.value))" class="w-full">
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-display font-bold text-lg text-white">2027 en días</h3>
+                        <span class="text-xs text-slate-400">365 días por delante</span>
+                    </div>
+                    <div class="grid grid-cols-12 sm:grid-cols-25 md:grid-cols-[repeat(35,minmax(0,1fr))] gap-1.5">
+                        ${Array.from({ length: 365 }, (_, i) => `
+                            <div class="aspect-square rounded-[3px] bg-white/10 hover:bg-white/40 transition" title="Día ${i + 1} de 2027"></div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // ============================================================
+        // VISTA: MAPA (Radar, Ideas, Ramas)
+        // ============================================================
+        function setMapSubTab(sub) { state.mapSubTab = sub; saveState(); render(); }
+
+        function renderMapa() {
+            return `
+            <div class="view-enter space-y-4">
+                <div class="flex items-center gap-2">
+                    ${[['radar', 'Radar'], ['ideas', 'Ideas'], ['ramas', 'Ramas']].map(([k, lbl]) => `
+                        <button onclick="setMapSubTab('${k}')" class="px-4 py-1.5 rounded-full text-xs font-semibold transition ${state.mapSubTab === k ? 'bg-white text-slate-900 shadow' : 'glass-pill text-slate-200 hover:bg-white/10'}">${lbl}</button>
+                    `).join('')}
+                </div>
+                ${state.mapSubTab === 'radar' ? renderMapaRadar() : state.mapSubTab === 'ideas' ? renderMapaIdeas() : renderMapaRamas()}
+            </div>`;
+        }
+
+        function renderMapaRadar() {
+            const upcoming = [...state.weekEvents].sort((a, b) => (a.daysLeft ?? 3) - (b.daysLeft ?? 3));
+            return `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="glass-card p-6 lg:col-span-8 flex items-center justify-center min-h-[430px] relative overflow-hidden">
+                    <svg viewBox="0 0 420 420" class="w-full max-w-[400px]">
+                        <circle cx="210" cy="210" r="180" fill="none" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
+                        <circle cx="210" cy="210" r="125" fill="none" stroke="rgba(255,255,255,0.12)"/>
+                        <circle cx="210" cy="210" r="70" fill="none" stroke="rgba(255,255,255,0.18)"/>
+                        <circle cx="210" cy="210" r="24" fill="var(--accent)"/>
+                        <text x="210" y="210" fill="#fff" font-size="10" font-weight="700" text-anchor="middle" dominant-baseline="middle">HOY</text>
+                        ${upcoming.map((ev, i) => {
+                            const angle = (Math.PI * 2 * i) / Math.max(1, upcoming.length) - Math.PI / 4;
+                            const dist = 55 + Math.min(125, (ev.daysLeft ?? 3) * 18);
+                            const x = 210 + Math.cos(angle) * dist;
+                            const y = 210 + Math.sin(angle) * dist;
+                            const r = ev.importance === 'clave' ? 14 : ev.importance === 'importante' ? 10 : 7;
+                            const col = CATEGORY_COLORS[ev.category] || '#6382ff';
+                            return `<g>
+                                <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${col}" opacity="0.9"/>
+                                <text x="${x.toFixed(1)}" y="${(y + r + 12).toFixed(1)}" fill="#e2e8f0" font-size="10" text-anchor="middle">${escapeHtml(ev.title)}</text>
+                            </g>`;
+                        }).join('')}
+                    </svg>
+                </div>
+                <div class="glass-card p-5 lg:col-span-4">
+                    <h3 class="font-display font-bold text-base text-white mb-3">Lo que se acerca</h3>
+                    <div class="space-y-2.5">
+                        ${upcoming.map(ev => `
+                            <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
+                                <div>
+                                    <div class="text-xs font-semibold text-white">${escapeHtml(ev.title)}</div>
+                                    <div class="text-[10px] text-slate-400">${ev.category} · ${ev.importance}</div>
+                                </div>
+                                <span class="text-[11px] font-mono accent-text">${ev.daysLeft ?? 0}d</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderMapaIdeas() {
+            const selected = state.ideas.find(i => i.id === state.selectedIdeaId) || state.ideas[0];
+            return `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div id="ideas-board" class="glass-card lg:col-span-8 min-h-[430px] relative overflow-hidden p-4">
+                    <div class="flex items-center justify-between mb-2 relative z-10">
+                        <span class="text-xs text-slate-300">Arrastra las ideas para organizarlas</span>
+                        <button onclick="addNewIdea()" class="accent-bg text-white text-xs font-semibold px-3 py-1.5 rounded-xl">+ Nueva idea</button>
+                    </div>
+                    ${state.ideas.map(idea => `
+                        <div class="idea-node glass-pill px-4 py-3 rounded-full text-xs font-medium text-white border ${selected && selected.id === idea.id ? 'selected' : ''}"
+                             data-id="${idea.id}"
+                             style="left:${idea.x}px; top:${idea.y}px; border-color:${selected && selected.id === idea.id ? 'var(--accent)' : 'rgba(255,255,255,0.2)'}"
+                             onclick="selectIdea('${idea.id}')">
+                            <span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${idea.color}"></span>
+                            ${escapeHtml(idea.text)}
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="glass-card p-5 lg:col-span-4 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-display font-bold text-base text-white mb-3">Enviar idea</h3>
+                        ${selected ? `
+                            <input type="text" value="${escapeHtml(selected.text)}" onchange="updateSelectedIdeaText(this.value)" class="glass-input w-full px-3 py-2 text-xs mb-4">
+                            <div class="space-y-2">
+                                <button onclick="sendIdeaTo('top3')" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white flex items-center justify-center gap-2"><i data-lucide="star" class="w-3.5 h-3.5 accent-text"></i> Enviar a Top 3</button>
+                                <button onclick="sendIdeaTo('pending')" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white flex items-center justify-center gap-2"><i data-lucide="list-todo" class="w-3.5 h-3.5 accent-text"></i> Enviar a Pendientes</button>
+                                <button onclick="sendIdeaTo('calendar')" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white flex items-center justify-center gap-2"><i data-lucide="calendar-plus" class="w-3.5 h-3.5 accent-text"></i> Enviar a Calendario</button>
+                            </div>
+                        ` : '<p class="text-xs text-slate-400">Selecciona o crea una idea.</p>'}
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function addNewIdea() {
+            const id = uid();
+            state.ideas.push({ id, text: 'Nueva idea', x: 80 + Math.random() * 180, y: 100 + Math.random() * 180, color: state.appearance.accent });
+            state.selectedIdeaId = id;
+            saveState(); render();
+        }
+        function selectIdea(id) { state.selectedIdeaId = id; render(); }
+        function updateSelectedIdeaText(val) {
+            const idea = state.ideas.find(i => i.id === state.selectedIdeaId);
+            if (idea) { idea.text = val; saveState(); render(); }
+        }
+        function sendIdeaTo(dest) {
+            const idea = state.ideas.find(i => i.id === state.selectedIdeaId);
+            if (!idea) return;
+            if (dest === 'top3') {
+                const slot = getDayRecord().top3.find(t => !t.text) || getDayRecord().top3[0];
+                slot.text = idea.text;
+            } else if (dest === 'pending') {
+                getDayRecord().pending.unshift({ id: uid(), text: idea.text, done: false });
+            } else if (dest === 'calendar') {
+                state.weekEvents.push({ id: uid(), day: 2, start: '11:00', duration: 60, title: idea.text, category: 'Personal', daysLeft: 2, importance: 'normal' });
+            }
+            saveState();
+            showToast(`Idea enviada a ${dest === 'top3' ? 'Top 3' : dest === 'pending' ? 'Pendientes' : 'Calendario'}`, 'success');
+        }
+
+        function initIdeaDragging() {
+            const board = document.getElementById('ideas-board');
+            if (!board) return;
+            board.querySelectorAll('.idea-node').forEach(node => {
+                let isDragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
+                const onDown = (e) => {
+                    isDragging = true;
+                    const pt = e.touches ? e.touches[0] : e;
+                    startX = pt.clientX; startY = pt.clientY;
+                    origX = parseFloat(node.style.left) || 0;
+                    origY = parseFloat(node.style.top) || 0;
+                    state.selectedIdeaId = node.dataset.id;
+                };
+                const onMove = (e) => {
+                    if (!isDragging) return;
+                    const pt = e.touches ? e.touches[0] : e;
+                    const nx = Math.max(8, Math.min(board.clientWidth - node.offsetWidth - 8, origX + pt.clientX - startX));
+                    const ny = Math.max(48, Math.min(board.clientHeight - node.offsetHeight - 8, origY + pt.clientY - startY));
+                    node.style.left = `${nx}px`;
+                    node.style.top = `${ny}px`;
+                    const idea = state.ideas.find(i => i.id === node.dataset.id);
+                    if (idea) { idea.x = nx; idea.y = ny; }
+                };
+                const onUp = () => { if (isDragging) { isDragging = false; saveState(); } };
+                node.addEventListener('mousedown', onDown);
+                node.addEventListener('touchstart', onDown, { passive: true });
+                window.addEventListener('mousemove', onMove);
+                window.addEventListener('touchmove', onMove, { passive: true });
+                window.addEventListener('mouseup', onUp);
+                window.addEventListener('touchend', onUp);
+            });
+        }
+
+        function renderMapaRamas() {
+            const rec = getDayRecord();
+            return `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="glass-card p-6 lg:col-span-8 flex flex-col items-center justify-center min-h-[430px]">
+                    <div class="px-6 py-3 rounded-2xl accent-bg accent-glow font-display font-extrabold text-xl text-white mb-8">FOCUS 2027.</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
+                        ${AREA_NAMES.map(area => {
+                            const val = rec.areas[area] ?? 5;
+                            return `<div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                                <div class="text-xs font-semibold text-white mb-1">${area}</div>
+                                <div class="text-[11px] text-slate-300 mb-2">Progreso: ${val * 10}%</div>
+                                <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                                    <div class="h-full accent-bg rounded-full" style="width:${val * 10}%"></div>
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>
+                <div class="glass-card p-5 lg:col-span-4">
+                    <h3 class="font-display font-bold text-base text-white mb-3">Siguientes pasos</h3>
+                    <div class="space-y-2.5 text-xs text-slate-200">
+                        <div class="p-3 rounded-xl bg-white/5">• Subir las áreas con puntuación menor a 5.</div>
+                        <div class="p-3 rounded-xl bg-white/5">• Mantener constancia diaria en tus 4 hábitos clave.</div>
+                        <div class="p-3 rounded-xl bg-white/5">• Revisar el avance cada domingo en "Semana".</div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // ============================================================
+        // VISTA: NOTAS
+        // ============================================================
+        function renderNotas() {
+            return `
+            <div class="view-enter">
+                <div class="glass-card p-6 flex flex-col min-h-[70vh]">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="file-text" class="w-4 h-4 accent-text"></i>
+                            <h2 class="font-display font-bold text-lg text-white">Bloc de notas</h2>
+                        </div>
+                        <span id="notes-saved-badge" class="text-[11px] text-emerald-400">Autoguardado activo</span>
+                    </div>
+                    <textarea oninput="saveNotes(this.value)" placeholder="Escribe tus notas, ideas o reflexiones..."
+                        class="glass-input flex-1 w-full p-4 text-sm leading-relaxed resize-none min-h-[55vh]">${escapeHtml(state.notes)}</textarea>
+                </div>
+            </div>`;
+        }
+        function saveNotes(val) {
+            state.notes = val;
+            saveState();
+            const b = document.getElementById('notes-saved-badge');
+            if (b) { b.textContent = 'Guardado'; setTimeout(() => b.textContent = 'Autoguardado activo', 1200); }
+        }
+
+        // ============================================================
+        // VISTA: YO (Perfil, Hábitos, Apariencia, Datos)
+        // ============================================================
+        function renderYo() {
+            const a = state.appearance;
+            const palette = ['#6382ff', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4', '#f43f5e'];
+            return `
+            <div class="view-enter grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Perfil y metas -->
+                <div class="glass-card p-6 space-y-4">
+                    <h2 class="font-display font-bold text-lg text-white">Perfil y metas diarias</h2>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Tu nombre</label>
+                        <input type="text" value="${escapeHtml(state.userName)}" onchange="state.userName=this.value; saveState();" class="glass-input w-full px-3 py-2 text-sm">
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Agua (vasos)</label>
+                            <input type="number" min="1" max="20" value="${state.goals.water}" onchange="state.goals.water=Number(this.value); saveState();" class="glass-input w-full px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Movimiento (min)</label>
+                            <input type="number" min="5" max="240" value="${state.goals.movement}" onchange="state.goals.movement=Number(this.value); saveState();" class="glass-input w-full px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Lectura (págs)</label>
+                            <input type="number" min="1" max="200" value="${state.goals.reading}" onchange="state.goals.reading=Number(this.value); saveState();" class="glass-input w-full px-3 py-2 text-sm">
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-white/10">
+                        <h3 class="font-semibold text-sm text-white mb-2">Gestión de hábitos</h3>
+                        <form onsubmit="addHabitFromYo(event)" class="flex gap-2 mb-3">
+                            <input id="yo-habit-input" type="text" placeholder="Nuevo hábito diario..." class="glass-input flex-1 px-3 py-2 text-xs">
+                            <button type="submit" class="accent-bg text-white px-4 py-2 rounded-xl text-xs font-semibold">Añadir</button>
+                        </form>
+                        <div class="space-y-1.5">
+                            ${state.habits.map(h => `
+                                <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 text-xs">
+                                    <span>${escapeHtml(h.text)}</span>
+                                    <button onclick="deleteHabit('${h.id}')" class="text-slate-400 hover:text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Apariencia y datos -->
+                <div class="glass-card p-6 space-y-5">
+                    <h2 class="font-display font-bold text-lg text-white">Apariencia</h2>
+                    <div>
+                        <div class="text-xs text-slate-300 mb-2">Color de acento</div>
+                        <div class="flex flex-wrap gap-2">
+                            ${palette.map(col => `
+                                <button onclick="setAppearance('accent', '${col}')" class="w-8 h-8 rounded-full transition ${a.accent === col ? 'ring-2 ring-white scale-110' : ''}" style="background:${col}"></button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span>Cristal (blur)</span><span>${a.blur}px</span></div>
+                            <input type="range" min="4" max="32" value="${a.blur}" oninput="setAppearance('blur', Number(this.value))" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span>Opacidad tarjetas</span><span>${Math.round(a.opacity * 100)}%</span></div>
+                            <input type="range" min="25" max="90" value="${Math.round(a.opacity * 100)}" oninput="setAppearance('opacity', Number(this.value)/100)" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span>Esquinas</span><span>${a.radius}px</span></div>
+                            <input type="range" min="8" max="32" value="${a.radius}" oninput="setAppearance('radius', Number(this.value))" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span>Oscurecer fondo</span><span>${Math.round(a.dim * 100)}%</span></div>
+                            <input type="range" min="15" max="85" value="${Math.round(a.dim * 100)}" oninput="setAppearance('dim', Number(this.value)/100)" class="w-full">
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5">
+                            <i data-lucide="image" class="w-3.5 h-3.5"></i> Subir fondo
+                            <input type="file" accept="image/*" class="hidden" onchange="uploadBgImage(event)">
+                        </label>
+                        <button onclick="resetBgImage()" class="bg-white/5 hover:bg-white/15 text-slate-300 text-xs px-3.5 py-2 rounded-xl">Restaurar fondo</button>
+                    </div>
+
+                    <div class="pt-4 border-t border-white/10 space-y-2.5">
+                        <h3 class="font-semibold text-sm text-white">Tus datos y Google Calendar</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="exportJSON()" class="accent-bg text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar JSON</button>
+                            <label class="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar JSON
+                                <input type="file" accept=".json" class="hidden" onchange="importJSON(event)">
+                            </label>
+                            <button onclick="openGCalModal()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i data-lucide="calendar-sync" class="w-3.5 h-3.5"></i> Conectar Calendar (.ics)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function setAppearance(key, val) {
+            state.appearance[key] = val;
+            saveState(); applyAppearance();
+            if (key === 'accent') render();
+        }
+        function addHabitFromYo(e) {
+            e.preventDefault();
+            const inp = document.getElementById('yo-habit-input');
+            if (!inp.value.trim()) return;
+            state.habits.push({ id: uid(), text: inp.value.trim(), done: false });
+            inp.value = ''; saveState(); render();
+        }
+        function deleteHabit(id) {
+            state.habits = state.habits.filter(h => h.id !== id);
+            saveState(); render();
+        }
+        function uploadBgImage(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                state.appearance.bgImage = reader.result;
+                saveState(); applyAppearance();
+                showToast('Fondo personalizado aplicado', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+        function resetBgImage() {
+            state.appearance.bgImage = DEFAULT_STATE.appearance.bgImage;
+            saveState(); applyAppearance();
+            showToast('Fondo restaurado', 'info');
+        }
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `mi-plan-2027-backup-${state.selectedDate}.json`;
+            a.click();
+            showToast('Copia de seguridad exportada', 'success');
+        }
+        function importJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    state = { ...structuredClone(DEFAULT_STATE), ...data };
+                    saveState(); applyAppearance(); render();
+                    showToast('Copia de seguridad importada', 'success');
+                } catch { showToast('Archivo JSON inválido', 'error'); }
+            };
+            reader.readAsText(file);
+        }
+
+        // ============================================================
+        // INTEGRACIÓN GOOGLE CALENDAR (OAuth2 + .ics)
+        // ============================================================
+        function openGCalModal() {
+            document.getElementById('gcal-client-id').value = state.gcal.clientId || '';
+            document.getElementById('gcal-calendar-id').value = state.gcal.calendarId || 'primary';
+            const m = document.getElementById('gcal-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function saveAndConnectGCal() {
+            state.gcal.clientId = document.getElementById('gcal-client-id').value.trim();
+            state.gcal.calendarId = document.getElementById('gcal-calendar-id').value.trim() || 'primary';
+            const fb = document.getElementById('gcal-feedback');
+            if (!state.gcal.clientId) {
+                fb.textContent = 'Introduce tu Google Client ID para iniciar OAuth2, o usa importar/exportar .ics.';
+                return;
+            }
+            if (window.google && google.accounts && google.accounts.oauth2) {
+                try {
+                    const client = google.accounts.oauth2.initTokenClient({
+                        client_id: state.gcal.clientId,
+                        scope: 'https://www.googleapis.com/auth/calendar.readonly',
+                        callback: (resp) => {
+                            if (resp.access_token) {
+                                window._gcalToken = resp.access_token;
+                                state.gcal.connected = true;
+                                saveState(); applyAppearance();
+                                fb.textContent = 'Conectado correctamente con Google Calendar.';
+                                showToast('Google Calendar conectado', 'success');
+                            }
+                        }
+                    });
+                    client.requestAccessToken();
+                } catch (err) {
+                    fb.textContent = 'No se pudo iniciar OAuth2. Verifica tu Client ID y los orígenes autorizados.';
+                }
+            } else {
+                fb.textContent = 'Credenciales guardadas. La librería de Google aún está cargando o usa .ics.';
+                saveState();
+            }
+        }
+
+        async function syncGCalEvents() {
+            const fb = document.getElementById('gcal-feedback');
+            if (!window._gcalToken) {
+                fb.textContent = 'Primero conecta tu cuenta con "Guardar y Conectar" o importa un archivo .ics.';
+                return;
+            }
+            try {
+                const now = new Date().toISOString();
+                const res = await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(state.gcal.calendarId)}/events?timeMin=${now}&maxResults=15&singleEvents=true&orderBy=startTime`, {
+                    headers: { Authorization: `Bearer ${window._gcalToken}` }
+                });
+                const data = await res.json();
+                if (data.items) {
+                    let count = 0;
+                    data.items.forEach(item => {
+                        if (!item.start || (!item.start.dateTime && !item.start.date)) return;
+                        const dt = new Date(item.start.dateTime || item.start.date);
+                        const day = dt.getDay() === 0 ? 6 : dt.getDay() - 1;
+                        const start = `${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+                        state.weekEvents.push({ id: uid(), day, start, duration: 60, title: item.summary || 'Evento Google', category: 'Personal', daysLeft: Math.max(0, Math.round((dt - new Date())/86400000)), importance: 'normal' });
+                        count++;
+                    });
+                    saveState(); render();
+                    fb.textContent = `Sincronizados ${count} eventos desde Google Calendar.`;
+                    showToast(`${count} eventos sincronizados`, 'success');
+                }
+            } catch (e) {
+                fb.textContent = 'Error al leer eventos de Google Calendar.';
+            }
+        }
+
+        function exportICS() {
+            const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MI PLAN 2027//ES'];
+            const base = new Date('2026-12-28T00:00:00');
+            state.weekEvents.forEach(ev => {
+                const d = new Date(base);
+                d.setDate(d.getDate() + (ev.day || 0));
+                const [hh, mm] = ev.start.split(':').map(Number);
+                d.setHours(hh, mm, 0, 0);
+                const end = new Date(d.getTime() + (ev.duration || 60) * 60000);
+                const fmt = x => x.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+                lines.push('BEGIN:VEVENT', `UID:${ev.id}@miplan2027`, `DTSTART:${fmt(d)}`, `DTEND:${fmt(end)}`, `SUMMARY:${ev.title}`, 'END:VEVENT');
+            });
+            lines.push('END:VCALENDAR');
+            const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'mi-plan-2027.ics';
+            a.click();
+            showToast('Calendario .ics exportado', 'success');
+        }
+
+        function importICS(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const text = reader.result;
+                const blocks = text.split('BEGIN:VEVENT').slice(1);
+                let count = 0;
+                blocks.forEach(b => {
+                    const sum = (b.match(/SUMMARY:(.*)/) || [])[1];
+                    const dt = (b.match(/DTSTART[^:]*:(\d{8})T?(\d{4})?/) || []);
+                    if (sum) {
+                        const hh = dt[2] ? dt[2].slice(0,2) : '10';
+                        const mm = dt[2] ? dt[2].slice(2,4) : '00';
+                        state.weekEvents.push({ id: uid(), day: count % 7, start: `${hh}:${mm}`, duration: 60, title: sum.trim(), category: 'Personal', daysLeft: count % 7, importance: 'normal' });
+                        count++;
+                    }
+                });
+                saveState(); render();
+                showToast(`${count} eventos importados desde .ics`, 'success');
+            };
+            reader.readAsText(file);
+        }
+
+        // ============================================================
+        // INICIALIZACIÓN
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            const titleInp = document.getElementById('app-title-input');
+            titleInp.value = state.appTitle;
+            titleInp.addEventListener('change', () => { state.appTitle = titleInp.value.trim() || 'MI PLAN'; saveState(); });
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => setTab(btn.dataset.tab));
+            });
+
+            document.getElementById('open-gcal-btn').addEventListener('click', openGCalModal);
+
+            applyAppearance();
+            updateLiveClock();
+            setInterval(updateLiveClock, 15000);
+            updateNavButtons();
+            render();
+        });
+    </script>
+</body>
+</html>
